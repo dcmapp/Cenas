@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Qué ceno primero</title>
-<meta name="claude:search" content="App personal para controlar la comida de casa por fecha de caducidad. Se añaden alimentos escribiendo o dictando una frase, la pantalla Hoy indica cuál conviene cenar primero y la pantalla Comida lista todo por fecha, con botones para marcar lo gastado o tirado. Aspecto de etiqueta de supermercado en rojo, amarillo y verde según la urgencia. También: despensa, inventario de nevera, caducidades.">
+<meta name="claude:search" content="App personal para controlar la comida de casa por fecha de caducidad. Se añaden alimentos escribiendo o dictando una frase, la pantalla Hoy indica cuál conviene cenar primero y la pantalla Comida lista todo por fecha, con botones para marcar lo gastado o tirado. Aspecto de etiqueta de supermercado en verde, mostaza y tierra según la urgencia. También: despensa, inventario de nevera, caducidades.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="almacen" content="telefono">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
-<meta name="theme-color" content="#c9281a">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17120f">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icono-tenedor-192.png">
+<link rel="icon" href="icono-verde-192.png">
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
@@ -20,7 +21,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#17120f);--ink:light-dark(#1c1512,#f8f0ea);--soft:light-dark(#665a54,#b9aaa1);
 --line:light-dark(#e2dad5,#3a302b);--field:light-dark(#f6f2ef,#241d19);
---red:light-dark(#c9281a,#a92014);--yel:#ffd21f;--gre:light-dark(#1f7a45,#1b6a3c);--redtx:light-dark(#b32114,#ff9284);--gretx:light-dark(#1c6d3e,#7fd3a0)}
+--urg:light-dark(#a4551c,#95501f);--yel:#e6b93f;--old:light-dark(#6a5f58,#544a44);--gre:light-dark(#1f7a45,#1b6a3c);--avi:light-dark(#8a4513,#e9b27f);--gretx:light-dark(#1c6d3e,#7fd3a0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -46,7 +47,7 @@ nav{display:flex;border-top:1px solid var(--line);background:var(--bg)}
 nav button{flex:1;min-height:60px;border-radius:0;background:none;padding:4px;display:grid;place-content:center;justify-items:center;gap:2px;color:var(--soft);text-decoration:none;font-size:14px;font-weight:600}
 nav button[aria-current]{color:var(--ink);box-shadow:inset 0 4px var(--ink)}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.hero{background:var(--gre);color:#fff}.hero.r{background:var(--red)}.hero.y{background:var(--yel);color:#1c1512}
+.hero{background:var(--gre);color:#fff}.hero.r{background:var(--urg)}.hero.y{background:var(--yel);color:#1c1512}
 .hero .in{padding-block:30px 28px}
 .hero .big{font-size:clamp(46px,14vw,88px);line-height:.95;margin:6px 0 14px}
 .hero p{margin:0;font-size:18px;font-weight:500}
@@ -60,19 +61,19 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 .row{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .day{text-align:center;border-radius:6px;padding:6px 2px 5px;font-size:13px;font-weight:600;line-height:1.1;background:var(--gre);color:#fff}
 .day b{display:block;font:700 25px/1 "Barlow Condensed","Arial Narrow",sans-serif}
-.day.r{background:var(--red)}.day.y{background:var(--yel);color:#1c1512}
+.day.r{background:var(--urg)}.day.x{background:var(--old)}.day.y{background:var(--yel);color:#1c1512}
 .name{background:none;text-align:left;padding:4px 0;border-radius:4px;min-height:46px;font-weight:600;font-size:17px;line-height:1.25;overflow-wrap:break-word}
 .name small{display:block;font-weight:400;font-size:14px;color:var(--soft);margin-top:2px}
 .row>button:last-child{padding-inline:14px}
-.stop{border-bottom:2px solid var(--red);padding-bottom:18px}.stop h2{color:var(--redtx);margin-top:22px}
+.stop{border-bottom:1px solid var(--line);padding-bottom:18px}.stop h2{color:var(--avi);margin-top:22px}
 details{border-top:1px solid var(--line);margin-top:32px;padding-top:6px}summary{min-height:46px;padding:10px 0;font-weight:600;cursor:pointer}
 .empty{padding-block:44px}.empty .big{font-size:44px}.empty button{margin-top:16px}
 .item{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:10px}
 .item .w{grid-column:1/-1}.item .two{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding-inline:13px;font-size:15px}
-.warn{color:var(--redtx);font-weight:600}.item p{margin:0;font-size:15px}
+.warn{color:var(--avi);font-weight:600}.item p{margin:0;font-size:15px}
 .foot{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.foot button{flex:1 1 140px}
-.del{color:var(--redtx)}
+.del{color:var(--avi)}
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:22px 18px;width:min(520px,calc(100% - 24px));max-height:92%;overflow-y:auto}
 dialog::backdrop{background:#0009}
 dialog form{display:grid;gap:12px}dialog h2{margin:0}
@@ -246,7 +247,7 @@ const consejo=x=>{const d=dias(x.fecha);return d<0?(x.tipo==='preferente'?'Suele
 // Una fecha de caducidad corre más prisa que una preferente del mismo día.
 const rango=x=>x.tipo==='preferente'?Math.max(2,dias(x.fecha)+3):dias(x.fecha);
 const extra=x=>[x.est&&'fecha estimada',x.lugar!=='nevera'&&x.lugar].filter(Boolean).join(', ');
-const caja=x=>{const d=dias(x.fecha),r=d<0&&x.tipo==='preferente'?'y':color(d);return`<div class="day ${r}">${d<0?`hace<b>${-d} d</b>`:d===0?'<b>hoy</b>':Math.abs(d)>99?`<b>+99</b>días`:`<b>${d}</b>${d===1?'día':'días'}`}</div>`};
+const caja=x=>{const d=dias(x.fecha),r=pasado(x)?'x':d<0&&x.tipo==='preferente'?'y':color(d);return`<div class="day ${r}">${d<0?`hace<b>${-d} d</b>`:d===0?'<b>hoy</b>':Math.abs(d)>99?`<b>+99</b>días`:`<b>${d}</b>${d===1?'día':'días'}`}</div>`};
 // La cantidad va en un recuadro pegado a la última palabra, para que no caiga sola a otra línea.
 const titulo=x=>{const t=esc(x.nombre);if(!(x.n>1))return t;
  const q=`<span class="cant" role="img" aria-label="${+x.n} unidades">${+x.n}</span>`,i=t.lastIndexOf(' ')+1;

@@ -20,21 +20,22 @@ caras = [("Barlow", 400, "barlow-latin-400-normal"), ("Barlow", 500, "barlow-lat
 fuentes = "".join(f'@font-face{{font-family:"{f}";font-weight:{w};font-display:swap;src:url(fonts/{a}.woff2) format("woff2")}}\n' for f, w, a in caras)
 cabeza = """<meta name="almacen" content="telefono">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
-<meta name="theme-color" content="#c9281a">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17120f">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icono-tenedor-192.png">
+<link rel="icon" href="icono-verde-192.png">
 <style>
 """ + fuentes + "</style>"
 html, n = re.subn(r'<link rel="stylesheet" href="https://fonts\.googleapis[^>]*>', lambda _: cabeza, html)
 assert n == 1
 (out / "index.html").write_text(html)
 
-# Los PNG salen de instalable-src/icono-tenedor.svg. Si cambia el dibujo, cambia también el nombre: Chrome solo
+# Los PNG salen de instalable-src/icono-verde.svg. Si cambia el dibujo, cambia también el nombre: Chrome solo
 # actualiza el icono de una app instalada cuando cambia su dirección.
-ICONO = "icono-tenedor"
+ICONO = "icono-verde"
 (out / "manifest.webmanifest").write_text(json.dumps({
     "id": "./", "name": "Qué ceno primero", "short_name": "Qué ceno", "lang": "es", "start_url": "./", "scope": "./",
-    "display": "standalone", "background_color": "#d92d1c", "theme_color": "#c9281a",
+    "display": "standalone", "background_color": "#17120f", "theme_color": "#17120f",
     "icons": [{"src": f"{ICONO}-{l}.png", "sizes": f"{l}x{l}", "type": "image/png", "purpose": p}
               for l in (192, 512) for p in ("any", "maskable")]}, ensure_ascii=False, indent=1))
 
