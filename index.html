@@ -55,6 +55,8 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 .hero .act button{flex:1 1 130px;background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 .hero .act .go{background:#fff;color:#1c1512;box-shadow:none;flex-grow:2}
 .hero .tip{margin-top:10px;font-size:16px}.plan{border:2px solid var(--ink);border-radius:10px;padding:12px 14px;margin-top:22px;font-weight:500}
+.fin{white-space:nowrap}.cant{display:inline-block;min-width:28px;padding:0 6px;margin-left:3px;border:2px solid currentColor;border-radius:7px;font-size:18px;font-weight:700;line-height:24px;text-align:center;vertical-align:middle}
+.hero .cant{min-width:1.35em;padding:.06em .2em;border-width:3px;border-radius:12px;font-size:.62em;line-height:1.1;margin-left:.1em;vertical-align:.12em}
 .row{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .day{text-align:center;border-radius:6px;padding:6px 2px 5px;font-size:13px;font-weight:600;line-height:1.1;background:var(--gre);color:#fff}
 .day b{display:block;font:700 25px/1 "Barlow Condensed","Arial Narrow",sans-serif}
@@ -245,8 +247,11 @@ const consejo=x=>{const d=dias(x.fecha);return d<0?(x.tipo==='preferente'?'Suele
 const rango=x=>x.tipo==='preferente'?Math.max(2,dias(x.fecha)+3):dias(x.fecha);
 const extra=x=>[x.est&&'fecha estimada',x.lugar!=='nevera'&&x.lugar].filter(Boolean).join(', ');
 const caja=x=>{const d=dias(x.fecha),r=d<0&&x.tipo==='preferente'?'y':color(d);return`<div class="day ${r}">${d<0?`hace<b>${-d} d</b>`:d===0?'<b>hoy</b>':Math.abs(d)>99?`<b>+99</b>días`:`<b>${d}</b>${d===1?'día':'días'}`}</div>`};
-const cant=x=>x.n>1?` ×${+x.n}`:'';
-const fila=(x,bin)=>`<div class="row">${caja(x)}<button class="name" data-ed="${esc(x.id)}">${esc(x.nombre)}${cant(x)}<small>${esc(cuando(x)+(extra(x)?' · '+extra(x):''))}</small></button><button data-${bin?'bin':'eat'}="${esc(x.id)}">${bin?'Tirado':'Gastado'}</button></div>`;
+// La cantidad va en un recuadro pegado a la última palabra, para que no caiga sola a otra línea.
+const titulo=x=>{const t=esc(x.nombre);if(!(x.n>1))return t;
+ const q=`<span class="cant" role="img" aria-label="${+x.n} unidades">${+x.n}</span>`,i=t.lastIndexOf(' ')+1;
+ return t.length-i>14?t+' '+q:`${t.slice(0,i)}<span class="fin">${t.slice(i)} ${q}</span>`};
+const fila=(x,bin)=>`<div class="row">${caja(x)}<button class="name" data-ed="${esc(x.id)}">${titulo(x)}<small>${esc(cuando(x)+(extra(x)?' · '+extra(x):''))}</small></button><button data-${bin?'bin':'eat'}="${esc(x.id)}">${bin?'Tirado':'Gastado'}</button></div>`;
 const vacio=`<div class="in empty"><p class="big">Aún no hay comida apuntada</p><p>Empieza solo con lo que caduca pronto: platos preparados, carne, lácteos y sobras.</p><button class="main" data-go="anadir">Añadir comida</button></div>`;
 
 function pinta(){
@@ -255,7 +260,7 @@ function pinta(){
  if(!l.length){$('hoy').innerHTML=$('comida').innerHTML=vacio;return}
  const mal=l.filter(pasado),ok=l.filter(x=>!pasado(x)).sort((a,b)=>rango(a)-rango(b)),h=ok[0];let o='';
  if(h){const d=dias(h.fecha),r=rango(h);
-  o+=`<div class="hero ${color(r)}"><div class="in"><p>${r<=2?'Cena esto hoy':r<=4?'Lo primero que deberías cenar':'Nada corre prisa. Lo primero en caducar es'}</p><h1 class="big" style="padding:0">${esc(h.nombre)}${cant(h)}</h1><p class="when">${esc(cuando(h))}</p>${extra(h)?`<p>${esc(extra(h)[0].toUpperCase()+extra(h).slice(1))}</p>`:''}${consejo(h)?`<p class="tip">${esc(consejo(h))}</p>`:''}<div class="act"><button class="go" data-eat="${esc(h.id)}">Lo he cenado</button>${d<=2&&congelable(h)?`<button data-ice="${esc(h.id)}">Congelar</button>`:''}<button data-ed="${esc(h.id)}">Cambiar</button></div></div></div>`}
+  o+=`<div class="hero ${color(r)}"><div class="in"><p>${r<=2?'Cena esto hoy':r<=4?'Lo primero que deberías cenar':'Nada corre prisa. Lo primero en caducar es'}</p><h1 class="big" style="padding:0">${titulo(h)}</h1><p class="when">${esc(cuando(h))}</p>${extra(h)?`<p>${esc(extra(h)[0].toUpperCase()+extra(h).slice(1))}</p>`:''}${consejo(h)?`<p class="tip">${esc(consejo(h))}</p>`:''}<div class="act"><button class="go" data-eat="${esc(h.id)}">Lo he cenado</button>${d<=2&&congelable(h)?`<button data-ice="${esc(h.id)}">Congelar</button>`:''}<button data-ed="${esc(h.id)}">Cambiar</button></div></div></div>`}
  const so=sobra(l);if(so)o+=`<div class="in"><p class="plan">${esc(so)}</p></div>`;
  if(mal.length)o+=`<div class="in stop"><h2>Caducado: no te lo recomiendo</h2><p>Si el envase dice «consumo preferente», toca el nombre y cámbialo: volverá a la lista de cenas.</p>${mal.map(x=>fila(x,1)).join('')}</div>`;
  if(ok.length>1)o+=`<div class="in"><h2>Después, por este orden</h2>${ok.slice(1,6).map(x=>fila(x)).join('')}</div>`;

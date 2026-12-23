@@ -1,4 +1,4 @@
-const CACHE='ceno-0fda95b24d';
+const CACHE='ceno-c2a4cf11df';
 const ARCHIVOS=["./", "fonts/barlow-condensed-latin-700-normal.woff2", "fonts/barlow-latin-400-normal.woff2", "fonts/barlow-latin-500-normal.woff2", "fonts/barlow-latin-600-normal.woff2", "icono-tenedor-192.png", "icono-tenedor-512.png", "manifest.webmanifest"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ARCHIVOS.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('ceno-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
