@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Qué ceno primero</title>
+<meta name="claude:search" content="App personal para controlar la comida de casa por fecha de caducidad. Se añaden alimentos escribiendo o dictando una frase, la pantalla Hoy indica cuál conviene cenar primero y la pantalla Comida lista todo por fecha, con botones para marcar lo gastado o tirado. Aspecto de etiqueta de supermercado en rojo, amarillo y verde según la urgencia. También: despensa, inventario de nevera, caducidades.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#17120f);--ink:light-dark(#1c1512,#f8f0ea);--soft:light-dark(#665a54,#b9aaa1);
+--line:light-dark(#e2dad5,#3a302b);--field:light-dark(#f6f2ef,#241d19);
+--red:light-dark(#c9281a,#a92014);--yel:#ffd21f;--gre:light-dark(#1f7a45,#1b6a3c);--redtx:light-dark(#b32114,#ff9284);--gretx:light-dark(#1c6d3e,#7fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+main{flex:1;overflow-y:auto;overflow-x:clip}
+section[data-v]{display:none;padding-bottom:96px}
+body[data-view=hoy] [data-v=hoy],body[data-view=comida] [data-v=comida],body[data-view=anadir] [data-v=anadir]{display:block}
+.in{max-width:760px;margin:0 auto;padding:0 18px}
+h1,h2,h3,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;overflow-wrap:break-word}
+h1{font-size:36px;padding-top:24px}
+h2{font-size:25px;margin:28px 0 4px}
+p{margin:8px 0}.soft{color:var(--soft)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:46px;border:0;border-radius:8px;padding:8px 18px;font-weight:600;background:var(--field);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.main{background:var(--ink);color:var(--bg)}
+input,textarea,select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 11px}
+textarea{min-height:128px;resize:vertical;display:block}
+label{display:block;font-size:14px;font-weight:500;color:var(--soft)}
+label>*{margin-top:3px;font-size:16px;color:var(--ink);font-weight:400}
+nav{display:flex;border-top:1px solid var(--line);background:var(--bg)}
+nav button{flex:1;min-height:60px;border-radius:0;background:none;padding:4px;display:grid;place-content:center;justify-items:center;gap:2px;color:var(--soft);text-decoration:none;font-size:14px;font-weight:600}
+nav button[aria-current]{color:var(--ink);box-shadow:inset 0 4px var(--ink)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hero{background:var(--gre);color:#fff}.hero.r{background:var(--red)}.hero.y{background:var(--yel);color:#1c1512}
+.hero .in{padding-block:30px 28px}
+.hero .big{font-size:clamp(46px,14vw,88px);line-height:.95;margin:6px 0 14px}
+.hero p{margin:0;font-size:18px;font-weight:500}
+.hero .when{font-size:21px;font-weight:600}
+.hero .act{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+.hero .act button{flex:1 1 130px;background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.hero .act .go{background:#fff;color:#1c1512;box-shadow:none;flex-grow:2}
+.hero .tip{margin-top:10px;font-size:16px}.plan{border:2px solid var(--ink);border-radius:10px;padding:12px 14px;margin-top:22px;font-weight:500}
+.row{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.day{text-align:center;border-radius:6px;padding:6px 2px 5px;font-size:13px;font-weight:600;line-height:1.1;background:var(--gre);color:#fff}
+.day b{display:block;font:700 25px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.day.r{background:var(--red)}.day.y{background:var(--yel);color:#1c1512}
+.name{background:none;text-align:left;padding:4px 0;border-radius:4px;min-height:46px;font-weight:600;font-size:17px;line-height:1.25;overflow-wrap:break-word}
+.name small{display:block;font-weight:400;font-size:14px;color:var(--soft);margin-top:2px}
+.row>button:last-child{padding-inline:14px}
+.stop{border-bottom:2px solid var(--red);padding-bottom:18px}.stop h2{color:var(--redtx);margin-top:22px}
+details{border-top:1px solid var(--line);margin-top:32px;padding-top:6px}summary{min-height:46px;padding:10px 0;font-weight:600;cursor:pointer}
+.empty{padding-block:44px}.empty .big{font-size:44px}.empty button{margin-top:16px}
+.item{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:10px}
+.item .w{grid-column:1/-1}.item .two{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding-inline:13px;font-size:15px}
+.warn{color:var(--redtx);font-weight:600}.item p{margin:0;font-size:15px}
+.foot{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.foot button{flex:1 1 140px}
+.del{color:var(--redtx)}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:22px 18px;width:min(520px,calc(100% - 24px));max-height:92%;overflow-y:auto}
+dialog::backdrop{background:#0009}
+dialog form{display:grid;gap:12px}dialog h2{margin:0}
+dialog .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#toast{position:fixed;left:12px;right:12px;bottom:74px;max-width:540px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;min-height:56px}
+[hidden]{display:none!important}#toast span{flex:1}#toast button{background:transparent;text-decoration:underline;text-underline-offset:3px}
+#note:empty{display:none}#note{background:var(--yel);color:#1c1512;padding:10px 18px;font-weight:500;text-align:center}
+</style>
+</head>
+<body data-view="hoy">
+<div id="note" role="status"></div>
+<main id="main">
+<section data-v="hoy" id="hoy"><div class="in empty"><p class="big">Cargando tu comida…</p></div></section>
+<section data-v="comida"><div id="comida"></div>
+<div class="in"><details id="copia"><summary>Copia de seguridad</summary>
+<p id="c-info">Guarda este texto en una nota o en un correo para ti. Sirve para recuperar tus datos o pasarlos a otro teléfono.</p>
+<label for="c-out">Tus datos<textarea id="c-out" readonly></textarea></label>
+<div class="foot"><button type="button" class="main" id="c-copiar">Copiar</button><button type="button" id="c-bajar" hidden>Descargar</button></div>
+<label for="c-in" style="margin-top:22px">Recuperar una copia: pégala aquí<textarea id="c-in"></textarea></label>
+<div class="foot"><button type="button" id="c-meter">Recuperar</button></div>
+</details><div class="foot"><button type="button" id="instalar" hidden>Instalar en el teléfono</button></div></div></section>
+<section data-v="anadir"><div class="in">
+<h1>Añadir comida</h1>
+<p>Di siempre lo mismo y en este orden: <b>cantidad, nombre, «caduca» y la fecha</b>.</p>
+<p class="soft">«Dos pizzas barbacoa caduca el 18 de enero. Tortilla caduca el 29 de diciembre.» Si solo hay uno, no digas cantidad.</p>
+<label for="txt">Qué has guardado</label>
+<textarea id="txt" placeholder="Dos pizzas barbacoa caduca el 18 de enero, tortilla caduca el viernes, sobras de lentejas"></textarea>
+<div class="foot"><button class="main" id="rev">Revisar fechas</button></div>
+<div id="rows"></div>
+<div class="foot" id="savebar" hidden><button class="main" id="save">Guardar</button></div>
+<h2>Qué fecha poner</h2>
+<p><b>Caduca:</b> pasada esa fecha no se come. Es lo normal en carne, pescado y platos refrigerados.</p>
+<p><b>Consumo preferente:</b> después puede perder sabor o textura, pero suele poder comerse si el envase está intacto.</p>
+<p class="soft">En frescos y sobras sin fecha, la app propone un plazo prudente y lo marca como estimado. Es orientativo: si algo huele o se ve mal, tíralo aunque esté en plazo.</p>
+</div></section>
+</main>
+<nav aria-label="Pantallas">
+<button type="button" data-n="hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18M18 21V3c-3 2-4 6-4 10h4"/></svg>Hoy</button>
+<button type="button" data-n="comida"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 10h14M9 5v2M9 13v4"/></svg>Comida</button>
+<button type="button" data-n="anadir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Añadir</button>
+</nav>
+<div id="toast" role="status" hidden><span></span><button id="undo">Deshacer</button></div>
+<dialog id="dlg" aria-labelledby="dt"><form id="ef">
+<h2 id="dt" tabindex="-1" autofocus style="outline:0">Editar alimento</h2>
+<label for="e-nombre">Nombre<input id="e-nombre" required maxlength="80"></label>
+<div class="two"><label for="e-n">Cantidad<input id="e-n" type="number" min="1" max="99" required></label>
+<label for="e-fecha">Fecha<input id="e-fecha" type="date" required></label>
+<label for="e-tipo">Tipo de fecha<select id="e-tipo"><option value="caduca">Caduca</option><option value="preferente">Preferente</option></select></label>
+<label for="e-lugar">Dónde está<select id="e-lugar"><option value="nevera">Nevera</option><option value="congelador">Congelador</option><option value="despensa">Despensa</option></select></label></div>
+<div class="two"><button type="button" id="e-close">Cancelar</button><button class="main">Guardar</button></div>
+<h3>¿Ha cambiado algo?</h3>
+<div class="two"><button type="button" id="e-open">Lo he abierto</button><button type="button" id="e-ice">Lo he congelado</button>
+<button type="button" id="e-eat">Lo he gastado</button><button type="button" id="e-bin">Lo he tirado</button></div>
+<button type="button" class="del" id="e-del">Borrar, lo apunté por error</button>
+</form></dialog>
+<script>
+{
+/*PARSER*/
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hoy=()=>iso(new Date());
+const utc=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const dias=(f,t=hoy())=>Math.round((utc(f)-utc(t))/864e5);
+const mas=(n,t=hoy())=>new Date(utc(t)+n*864e5).toISOString().slice(0,10); // aritmética pura en UTC sobre una fecha local
+const plano=s=>s.normalize('NFC').toLowerCase().replace(/[áéíóúüñ]/g,c=>'aeiouun'['áéíóúüñ'.indexOf(c)]);
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const DSEM=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+const NUM={un:1,una:1,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,dieciocho:18,veinte:20,veinticuatro:24,'media docena':6,'una docena':12,docena:12};
+const NUMRE='(\\d{1,2}|'+Object.keys(NUM).sort((a,b)=>b.length-a.length).join('|')+')';
+const num=s=>NUM[s]||+s;
+function fecha(y,m,d){const x=new Date(Date.UTC(y,m-1,d));return x.getUTCMonth()===m-1&&x.getUTCDate()===d?x.toISOString().slice(0,10):null}
+// Sin año: si cayó hace menos de 60 días se toma como pasada; si no, el año que viene.
+function sinAnyo(m,d,t){const y=+t.slice(0,4),c=[y-1,y,y+1].map(a=>fecha(a,m,d)).filter(Boolean);return c.find(f=>dias(f,t)>=-60)||null}
+const RE=[
+[/\b(\d{4})-(\d{2})-(\d{2})\b/,m=>fecha(+m[1],+m[2],+m[3])],
+[/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})\b/,m=>fecha(m[3].length<4?2000+ +m[3]:+m[3],+m[2],+m[1])],
+[/\b(\d{1,2})[\/\-](20\d{2})\b/,m=>+m[1]>0&&+m[1]<13?new Date(Date.UTC(+m[2],+m[1],0)).toISOString().slice(0,10):null],
+[/\b(\d{1,2})[\/\-](\d{1,2})\b/,(m,t)=>sinAnyo(+m[2],+m[1],t)],
+[/\b(\d{1,2}|uno) (?:de )?(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)(?:[a-z]*)\.?(?: (?:de |del )?(20\d{2}))?\b/,(m,t)=>{const mm=MES.indexOf(m[2])+1,d=num(m[1]);return m[3]?fecha(+m[3],mm,d):sinAnyo(mm,d,t)}],
+[/\banteayer\b/,(m,t)=>mas(-2,t)],[/\bayer\b/,(m,t)=>mas(-1,t)],[/\bpasado manana\b/,(m,t)=>mas(2,t)],[/\bmanana\b/,(m,t)=>mas(1,t)],[/\bhoy\b/,(m,t)=>t],
+[new RegExp('\\b(?:en|dentro de) '+NUMRE+' (dias?|semanas?|mes(?:es)?)\\b'),(m,t)=>mas(num(m[1])*(m[2][0]==='d'?1:m[2][0]==='s'?7:30),t)],
+[/\b(proximo )?(domingo|lunes|martes|miercoles|jueves|viernes|sabado)( que viene| proximo)?\b/,(m,t)=>{let n=(DSEM.indexOf(m[2])-new Date(utc(t)).getUTCDay()+7)%7;if(!n&&(m[1]||m[3]))n=7;return mas(n,t)}],
+[/\b(?:el|dia) (\d{1,2})\b(?![\/.\-]\d| (?:de )?(?:ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic))/,(m,t)=>{const d=+m[1];for(let k=0;k<3;k++){const b=new Date(Date.UTC(+t.slice(0,4),+t.slice(5,7)-1+k,1)),f=fecha(b.getUTCFullYear(),b.getUTCMonth()+1,d);if(f&&f>=t)return f}return null}]
+];
+const ANTES=/[\s,:(]*(?:\b(?:que|se|me|y|con|la|su|fecha|de|del|caducidad|caducan?|caduquen?|cad|vencen?|vencimiento|consumir|consumo|preferen(?:te|temente|cia)|pref|antes|para|hasta|el|dia|este|esta)\b[\s.:,]*)+$/;
+const PRE=/^[\s.,;:)]*(?:(?:y|e|tambien|ademas|luego|tengo|hay|he comprado|he guardado|me queda[n]?|queda[n]?)\b[\s,:]*)+/;
+const ENV=/pizza|lasa|canelon|croqueta|nugget|sopa|crema|empanad|san jacobo|tortellini|ravioli|gyoza|sandwich|hamburguesa vegetal|caldo|gazpacho|hummus|tortilla|pure|lata|conserva|atun en/;
+const FRE=[[/sobra|tupper|resto|cocinad|cocid[oa] casero|casero|casera/,3],[/picad|hamburguesa/,1],[/pollo|pavo|pechuga|muslo/,2],[/pescad|merluza|salmon|gamba|marisco|bacalao|lubina|dorada|sepia|calamar/,1],[/filete|ternera|cerdo|lomo|chuleta|carne/,3],[/lechuga|espinaca|rucula|canonigo|champi|seta|fresa|aguacate/,3],[/tomate|calabacin|pepino|pimiento|berenjena|brocoli|judia/,6],[/zanahoria/,14],[/^pan\b|barra de pan/,2]];
+const estima=n=>{const p=plano(n);if(ENV.test(p)&&!/sobra|tupper|resto|caser/.test(p))return null;const f=FRE.find(x=>x[0].test(p));return f?f[1]:null};
+function primera(p,t){let b=null;for(const[re,f]of RE){const m=re.exec(p);if(!m)continue;const v=f(m,t);if(v&&(!b||m.index<b.i||(m.index===b.i&&m[0].length>b.l)))b={i:m.index,l:m[0].length,f:v}}return b}
+function pieza(s,f,pref,t){
+ let p=plano(s),m=PRE.exec(p);if(m)s=s.slice(m[0].length);
+ p=plano(s);if((m=ANTES.exec(p)))s=s.slice(0,m.index);
+ s=s.replace(/^[\s.,;:()\-]+|[\s.,;:()\-]+$/g,'');p=plano(s);
+ if((m=/^(?:el|la|los|las|unos|unas|de) /.exec(p))){s=s.slice(m[0].length);p=plano(s)}
+ let n=1;if((m=new RegExp('^'+NUMRE+'\\s*(?:x\\s*|uds?\\.?\\s*(?:de )?|unidades (?:de )?)?(?=\\s|[a-z])(?!\\s*(?:g|gr|gramos|kg|kilos?|ml|cl|l|litros?)\\b)\\s*').exec(p))&&m[0].length<p.length&&num(m[1])>0){n=num(m[1]);s=s.slice(m[0].length)}
+ else if((m=/\s*\bx\s*(\d{1,2})$/.exec(p))&&+m[1]){n=+m[1];s=s.slice(0,m.index)}
+ // Cantidad detras del nombre: "yogures cuatro", "san jacobos cuatro unidades".
+ else if((m=new RegExp('(?:[\\s,]+(?:cantidad|son|hay))?[\\s,]+'+NUMRE+'(?:\\s*(?:uds?\\.?|unidades|unidad))?$').exec(p))&&m.index>0&&num(m[1])>0&&!/\b(?:de|numero|talla)$/.test(p.slice(0,m.index))){n=num(m[1]);s=s.slice(0,m.index)}
+ s=s.replace(/^de /i,'');
+ if(!s)return null;
+ const ice=/congelad|ultracong/.test(plano(s));let est=false,tipo=pref?'preferente':'caduca';
+ if(!f&&ice){f=mas(90,t);est=true;tipo='preferente'}
+ else if(!f){const e=estima(s);if(e!=null){f=mas(e,t);est=true}}
+ return{nombre:(s[0].toUpperCase()+s.slice(1)).slice(0,80),n,fecha:f||'',tipo,est,lugar:ice?'congelador':'nevera'}}
+// Al dictar, el teclado escribe "veintidos del doce del veintiseis": se pasa a 22/12/2026 antes de buscar fechas.
+const UNI=['cero','uno|un|una|primero','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciseis','diecisiete','dieciocho','diecinueve','veinte','veintiuno|veintiun','veintidos','veintitres','veinticuatro','veinticinco','veintiseis','veintisiete','veintiocho','veintinueve','treinta','treinta y uno|treinta y un'];
+const DEC=[];UNI.forEach((x,i)=>x.split('|').forEach(w=>DEC.push([w,i])));
+[['treinta',30],['cuarenta',40]].forEach(([w,b])=>UNI.slice(1,10).forEach((x,i)=>x.split('|').forEach(u=>DEC.push([w+' y '+u,b+i+1]))));
+DEC.sort((a,b)=>b[0].length-a[0].length);
+const VAL=Object.fromEntries(DEC),N='(\\d{1,2}|'+DEC.map(x=>x[0]).join('|')+')',nv=x=>x in VAL?VAL[x]:+x;
+const MESES='(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)[a-z]*';
+const ANYO='(?:\\s+(?:del?\\s+)?(?:(20\\d\\d)|(?:dos mil\\s+)?'+N+')(?![\\w/]))?';
+const HABLADA=[
+ [new RegExp('\\b'+N+'\\s+del?\\s+(?:mes\\s+)?'+MESES+ANYO,'g'),m=>[nv(m[1]),MES.indexOf(m[2])+1,m[3],m[4]]],
+ [new RegExp('\\b'+N+'\\s+del\\s+'+N+'(?![\\w/])'+ANYO,'g'),m=>[nv(m[1]),nv(m[2]),m[3],m[4]]],
+ [new RegExp('\\b(\\d{1,2})\\s+(\\d{1,2})\\s+(?:(20\\d\\d)|(2\\d))(?![\\w/])','g'),m=>[+m[1],+m[2],m[3],m[4]]]];
+function cifras(s,t){
+ for(const[re,f]of HABLADA){const p=plano(s);let o='',i=0;
+  for(const m of p.matchAll(re)){const[d,mm,a4,a2]=f(m),y0=+t.slice(0,4);let l=m[0].length,y=a4?+a4:a2?2000+nv(a2):null;
+   if(d<1||d>31||mm<1||mm>12)continue;
+   // Sin "dos mil", un numero suelto detras puede ser la cantidad del alimento siguiente: "del doce dos pizzas".
+   if(y&&!a4&&(y<y0-1||y>y0+10)){y=null;l=p.slice(m.index).match(re.source.startsWith('\\b(\\d{1,2})\\s')?/^/:new RegExp('^'+re.source.slice(2).replace(ANYO,'')))[0].length}
+   o+=s.slice(i,m.index)+d+'/'+mm+(y?'/'+y:'');i=m.index+l}
+  s=o+s.slice(i)}
+ const r=new RegExp('\\b(el|dia)\\s+'+N+'(?![\\w/])','g'),p=plano(s);let o='',i=0;
+ for(const m of p.matchAll(r)){if(/\d/.test(m[2])||nv(m[2])<1||nv(m[2])>31)continue;o+=s.slice(i,m.index)+m[1]+' '+nv(m[2]);i=m.index+m[0].length}
+ return o+s.slice(i)}
+const SOLON=new RegExp('^[\\s,.]*(?:(?:cantidad|son|hay)\\s+)?'+NUMRE+'(?:\\s*(?:uds?\\.?|unidades|unidad))?(?=$|[\\s,.])');
+function leer(txt,t=hoy()){
+ const out=[];
+ for(let s of cifras(txt.normalize('NFC'),t).split(new RegExp('\\n|;|,(?!\\d)|\\.\\s+(?=\\D)|\\s+y\\s+(?='+NUMRE.replace('(','(?:')+'\\s)','i'))){
+  let pp=null,pt='caduca';
+  // "San jacobos, cuatro, caduca el 31": la cantidad suelta es del alimento anterior.
+  const q=SOLON.exec(plano(s)),u=out.at(-1);
+  if(q&&u&&u.n===1&&(u.est||!u.fecha)&&(!s.slice(q[0].length).replace(/[\s,.]/g,'')||/^[\s,.]*(?:con|que|caduc|cad\b|fecha|consumo|preferen|vence|para|hasta|el)\b/.test(plano(s.slice(q[0].length)))||/^[\s,.]*caduc/.test(plano(s.slice(q[0].length))))){u.n=num(q[1]);s=s.slice(q[0].length)}
+  while(s.trim()){
+   const p=plano(s),b=primera(p,t);
+   if(!b){const x=pieza(s,pp,pt==='preferente',t);if(x)out.push(x);break}
+   const a=s.slice(0,b.i),pref=/preferen|\bpref\b/.test(plano(a)),x=pieza(a,b.f,pref,t);
+   s=s.slice(b.i+b.l);
+   if(x)out.push(x);
+   else if(out.length&&(out.at(-1).est||!out.at(-1).fecha)&&!plano(s).trim()){Object.assign(out.at(-1),{fecha:b.f,est:false,tipo:pref?'preferente':'caduca'})}
+   else{pp=b.f;pt=pref?'preferente':'caduca'}
+  }}
+ return out}
+/*FIN*/
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const VISTAS=['hoy','comida','anadir'];
+let db=null,items=null,rows=[],editId=null,undoOps=null,toastT,busy=false;
+const nota=t=>$('note').textContent=t;
+
+const corta=f=>new Intl.DateTimeFormat('es',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(utc(f));
+const plu=n=>n+(n===1?' día':' días');
+const color=d=>d<=1?'r':d<=4?'y':'g';
+function cuando(x){const d=dias(x.fecha),pr=x.tipo==='preferente';
+ if(d<0)return x.est?`Plazo estimado pasado hace ${plu(-d)}`:pr?`Preferente pasada hace ${plu(-d)}`:`Caducó hace ${plu(-d)}`;
+ const c=d===0?'hoy':d===1?'mañana':d<7?`en ${plu(d)}`:`el ${corta(x.fecha)}`;
+ return(x.est?(d<7?'Consumir ':'Consumir antes de que pase '):pr?'Consumo preferente: ':'Caduca ')+c}
+// Lo impreso como "caduca" no se sugiere pasada la fecha. Un plazo estimado por la app tiene un dia de aviso, no mas.
+const pasado=x=>x.tipo!=='preferente'&&dias(x.fecha)<(x.est?-1:0);
+const CONG=/pollo|pavo|carne|ternera|cerdo|lomo|filete|hamburgues|picad|pescad|merluza|salmon|bacalao|pizza|san jacobo|croqueta|salchich|lasa|canelon|empanad|\bpan\b|sobra|gyoza|nugget|noqui/;
+const congelable=x=>{const p=plano(x.nombre);return x.lugar==='nevera'&&!x.desc&&dias(x.fecha)>=0&&CONG.test(p)&&!/ensalad/.test(p)};
+const CENA=/nata|salsa|huevo|leche|queso rallado|mantequilla|yogur/;
+// Una unidad por noche: avisa si antes de alguna fecha hay mas cenas que noches.
+function sobra(l){let c=0;const q=l.filter(x=>x.tipo==='caduca'&&x.lugar!=='congelador'&&dias(x.fecha)>=0&&!CENA.test(plano(x.nombre)));
+ for(let i=0;i<q.length;i++){c+=+q[i].n;const nn=dias(q[i].fecha)+1;if(c>nn&&q[i+1]?.fecha!==q[i].fecha){const k=c-nn,cg=q.slice(0,i+1).filter(congelable).map(x=>x.nombre);
+  return`Hasta ${nn===1?'esta noche':'el '+corta(q[i].fecha)} tienes ${c} cenas y ${nn} ${nn===1?'noche':'noches'}. ${k===1?'Sobra 1':'Sobran '+k}: ${cg.length?'congela una parte ('+[...new Set(cg)].slice(0,2).join(', ')+') o come algo de esto al mediodía':'come algo de esto también al mediodía'}.`}}return''}
+const consejo=x=>{const d=dias(x.fecha);return d<0?(x.tipo==='preferente'?'Suele poder comerse. Mira que el envase esté intacto y que huela bien.':'Era un plazo estimado. Cómelo solo si se ve y huele bien; mañana ya no lo sugeriré.'):d<=2&&congelable(x)?'Si no vas a cenarlo a tiempo, congélalo antes de la fecha.':''};
+// Una fecha de caducidad corre más prisa que una preferente del mismo día.
+const rango=x=>x.tipo==='preferente'?Math.max(2,dias(x.fecha)+3):dias(x.fecha);
+const extra=x=>[x.est&&'fecha estimada',x.lugar!=='nevera'&&x.lugar].filter(Boolean).join(', ');
+const caja=x=>{const d=dias(x.fecha),r=d<0&&x.tipo==='preferente'?'y':color(d);return`<div class="day ${r}">${d<0?`hace<b>${-d} d</b>`:d===0?'<b>hoy</b>':Math.abs(d)>99?`<b>+99</b>días`:`<b>${d}</b>${d===1?'día':'días'}`}</div>`};
+const cant=x=>x.n>1?` ×${+x.n}`:'';
+const fila=(x,bin)=>`<div class="row">${caja(x)}<button class="name" data-ed="${esc(x.id)}">${esc(x.nombre)}${cant(x)}<small>${esc(cuando(x)+(extra(x)?' · '+extra(x):''))}</small></button><button data-${bin?'bin':'eat'}="${esc(x.id)}">${bin?'Tirado':'Gastado'}</button></div>`;
+const vacio=`<div class="in empty"><p class="big">Aún no hay comida apuntada</p><p>Empieza solo con lo que caduca pronto: platos preparados, carne, lácteos y sobras.</p><button class="main" data-go="anadir">Añadir comida</button></div>`;
+
+function pinta(){
+ if(!items)return;if($('copia').open)prepara();
+ const l=[...items].sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.nombre.localeCompare(b.nombre,'es'));
+ if(!l.length){$('hoy').innerHTML=$('comida').innerHTML=vacio;return}
+ const mal=l.filter(pasado),ok=l.filter(x=>!pasado(x)).sort((a,b)=>rango(a)-rango(b)),h=ok[0];let o='';
+ if(h){const d=dias(h.fecha),r=rango(h);
+  o+=`<div class="hero ${color(r)}"><div class="in"><p>${r<=2?'Cena esto hoy':r<=4?'Lo primero que deberías cenar':'Nada corre prisa. Lo primero en caducar es'}</p><h1 class="big" style="padding:0">${esc(h.nombre)}${cant(h)}</h1><p class="when">${esc(cuando(h))}</p>${extra(h)?`<p>${esc(extra(h)[0].toUpperCase()+extra(h).slice(1))}</p>`:''}${consejo(h)?`<p class="tip">${esc(consejo(h))}</p>`:''}<div class="act"><button class="go" data-eat="${esc(h.id)}">Lo he cenado</button>${d<=2&&congelable(h)?`<button data-ice="${esc(h.id)}">Congelar</button>`:''}<button data-ed="${esc(h.id)}">Cambiar</button></div></div></div>`}
+ const so=sobra(l);if(so)o+=`<div class="in"><p class="plan">${esc(so)}</p></div>`;
+ if(mal.length)o+=`<div class="in stop"><h2>Caducado: no te lo recomiendo</h2><p>Si el envase dice «consumo preferente», toca el nombre y cámbialo: volverá a la lista de cenas.</p>${mal.map(x=>fila(x,1)).join('')}</div>`;
+ if(ok.length>1)o+=`<div class="in"><h2>Después, por este orden</h2>${ok.slice(1,6).map(x=>fila(x)).join('')}</div>`;
+ $('hoy').innerHTML=o;
+ const G=[['Pasado de fecha',d=>d<0],['Hoy y mañana',d=>d>=0&&d<2],['Esta semana',d=>d>1&&d<8],['Más adelante',d=>d>7]];
+ const tot=l.reduce((s,x)=>s+ +x.n,0);
+ $('comida').innerHTML=`<div class="in"><h1>Comida en casa</h1><p class="soft">${tot===1?'1 unidad':tot+' unidades'}. Toca un nombre para corregirlo.</p>${G.map(([t,f])=>{const g=l.filter(x=>f(dias(x.fecha)));return g.length?`<h2>${t}</h2>${g.map(x=>fila(x,pasado(x))).join('')}`:''}).join('')}</div>`}
+
+const deHash=()=>VISTAS.includes(location.hash.slice(1))?location.hash.slice(1):'hoy';
+function ve(v=deHash()){
+ if(document.body.dataset.view!==v)$('main').scrollTop=0;
+ document.body.dataset.view=v;document.querySelectorAll('nav button').forEach(a=>a.dataset.n===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+addEventListener('hashchange',()=>ve());
+// El visor puede bloquear los enlaces internos: la pantalla cambia siempre por código y el hash solo acompaña.
+const ir=v=>{ve(v);try{location.hash=v}catch{}};
+document.querySelector('nav').addEventListener('click',e=>{const a=e.target.closest('button');if(a)ir(a.dataset.n)});
+
+const limpio=({id,...x})=>x;
+const mensaje=e=>e?.code==='quota_exceeded'?'No queda espacio para guardar más.':'No se ha podido guardar. Comprueba la conexión y prueba otra vez.';
+function avisa(t,ops){clearTimeout(toastT);undoOps=ops||null;$('toast').firstElementChild.textContent=t;$('undo').hidden=!ops;$('toast').hidden=false;toastT=setTimeout(()=>{$('toast').hidden=true;undoOps=null},ops?9000:5000)}
+// ops: [ruta, datos | null para borrar]
+async function escribe(ops){for(const[p,d]of ops)d?await db.doc(p).set(d):await db.doc(p).delete()}
+async function hace(ops,texto,inv){
+ if(busy)return false;if(!db||!items){avisa('Todavía no hay conexión con tus datos.');return false}
+ busy=true;try{await escribe(ops);avisa(texto,inv);return true}catch(e){avisa(mensaje(e));return false}finally{busy=false}}
+const busca=id=>items?.find(x=>x.id===id);
+function sale(id,que){const x=busca(id);if(!x)return;
+ const p='comida/'+id,h='historial/'+db.collection('historial').doc().id,d=limpio(x);
+ const reg={nombre:x.nombre,que,dia:hoy(),fecha:x.fecha,tipo:x.tipo,ts:Date.now()};
+ // Lo tirado sale entero; lo gastado, de una unidad en una.
+ const queda=que==='tirado'?0:x.n-1;reg.n=x.n-queda;
+ return hace([[p,queda?{...d,n:queda}:null],[h,reg]],`${x.nombre}: ${que}${queda?`. Queda${queda>1?'n':''} ${queda}`:''}`,[[p,d],[h,null]])}
+// Cambia una sola unidad y deja el resto como estaba.
+function cambiaUna(x,cam,texto){const p='comida/'+x.id,d=limpio(x);
+ if(x.n>1){const q='comida/'+db.collection('comida').doc().id;return hace([[q,{...d,...cam,n:1}],[p,{...d,n:x.n-1}]],texto,[[p,d],[q,null]])}
+ return hace([[p,{...d,...cam}]],texto,[[p,d]])}
+
+const congela=x=>cambiaUna(x,{lugar:'congelador',fecha:mas(90),tipo:'preferente',est:true},`${x.nombre}: congelado, 3 meses estimados`);
+$('undo').onclick=async()=>{const o=undoOps;if(!o||busy)return;busy=true;try{await escribe(o);avisa('Deshecho')}catch(e){avisa(mensaje(e))}finally{busy=false}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+ if(s.go)ir(s.go);else if(s.eat)sale(s.eat,'gastado');else if(s.bin)sale(s.bin,'tirado');else if(s.ice){const x=busca(s.ice);if(x)congela(x)}else if(s.ed)abre(s.ed)});
+
+const CAMPOS=['nombre','n','fecha','tipo','lugar'];
+function abre(id,vals){const x=busca(id);if(!x)return;editId=id;CAMPOS.forEach(k=>$('e-'+k).value=(vals||x)[k]);
+ const fr=x.lugar==='congelador';$('e-ice').textContent=fr?'Lo he descongelado':'Lo he congelado';$('e-ice').disabled=!fr&&(x.desc||dias(x.fecha)<0);$('e-open').disabled=fr||pasado(x);
+ if(!$('dlg').open)$('dlg').showModal()}
+const cierra=()=>$('dlg').close();
+$('dlg').addEventListener('close',()=>editId=null);
+$('e-close').onclick=cierra;
+$('ef').onsubmit=async e=>{e.preventDefault();const x=busca(editId);if(!x)return cierra();const d=limpio(x);
+ const y={...d,nombre:$('e-nombre').value.trim()||x.nombre,n:Math.max(1,Math.min(99,Math.round(+$('e-n').value)||1)),fecha:$('e-fecha').value,tipo:$('e-tipo').value,lugar:$('e-lugar').value};
+ if(y.fecha!==x.fecha)y.est=false;
+ if(await hace([['comida/'+x.id,y]],'Cambios guardados',[['comida/'+x.id,d]]))cierra()};
+const accion=f=>async()=>{const x=busca(editId);if(!x)return cierra();if(await f(x))cierra()};
+$('e-eat').onclick=accion(x=>sale(x.id,'gastado'));
+$('e-bin').onclick=accion(x=>sale(x.id,'tirado'));
+$('e-del').onclick=accion(x=>hace([['comida/'+x.id,null]],`${x.nombre}: borrado`,[['comida/'+x.id,limpio(x)]]));
+$('e-open').onclick=accion(x=>{const l=mas(3),antes=x.tipo==='caduca'&&x.fecha<=l;return cambiaUna(x,{abierto:hoy(),fecha:antes?x.fecha:l,tipo:'caduca',est:antes?x.est:true},`${x.nombre}: abierto, ${antes?'conserva su fecha':'3 días estimados'}`)});
+$('e-ice').onclick=accion(x=>x.lugar==='congelador'?cambiaUna(x,{lugar:'nevera',fecha:mas(1),tipo:'caduca',est:true,desc:true},`${x.nombre}: descongelado, cénalo hoy o mañana`):congela(x));
+
+function filas(){
+ $('rows').innerHTML=rows.length?`<h2>Comprueba antes de guardar</h2>`+rows.map((r,i)=>`<div class="item"><label for="r-nombre-${i}">Alimento<input id="r-nombre-${i}" data-i="${i}" data-k="nombre" maxlength="80" value="${esc(r.nombre)}"></label><label for="r-n-${i}">Unidades<input id="r-n-${i}" data-i="${i}" data-k="n" type="number" min="1" max="99" value="${+r.n}"></label>
+<div class="two"><label for="r-fecha-${i}">Fecha<input id="r-fecha-${i}" data-i="${i}" data-k="fecha" type="date" value="${esc(r.fecha)}"></label><label for="r-tipo-${i}">Tipo de fecha<select id="r-tipo-${i}" data-i="${i}" data-k="tipo"><option value="caduca">Caduca</option><option value="preferente"${r.tipo==='preferente'?' selected':''}>Preferente</option></select></label></div>
+<p class="w" id="r-m-${i}">${pie(r)}</p>
+<div class="chips w">${r.fecha&&!r.est?'':[[0,'Hoy'],[1,'Mañana'],[3,'3 días'],[7,'1 semana']].map(([d,t])=>`<button type="button" data-q="${d}" data-r="${i}">${t}</button>`).join('')}<button type="button" class="del" data-x="${i}">Quitar</button></div></div>`).join(''):'';
+ barra()}
+const pie=r=>dudoso(r)?'<span class="warn">El nombre parece llevar texto de más. Corrígelo aquí o vuelve a dictarlo.</span>':!r.fecha?'<span class="warn">Falta la fecha. Mírala en el envase.</span>':dias(r.fecha)<0?`<span class="warn">Ojo: ${esc(corta(r.fecha))} ya ha pasado.</span>`:r.est?`Fecha estimada: ${esc(corta(r.fecha))}. Si el envase trae otra, cámbiala.`:esc(corta(r.fecha)[0].toUpperCase()+corta(r.fecha).slice(1));
+function barra(){const f=rows.filter(r=>!r.fecha||!r.nombre.trim()).length;$('savebar').hidden=!rows.length;$('save').disabled=!!f;$('save').textContent=f?`Falta completar ${f}`:`Guardar ${rows.length} ${rows.length===1?'alimento':'alimentos'}`}
+// Señales de que se ha colado en el nombre parte de la fecha o de otro alimento.
+const dudoso=r=>r.nombre.split(/\s+/).length>6||/\bfecha|caduc|consumo|preferen|\bdel?\s+\d|\d\/\d|\b20\d\d\b/.test(plano(r.nombre));
+const muestra=()=>{filas();foto();$('rows').scrollIntoView({block:'start'})};
+$('rev').onclick=()=>{const r=leer($('txt').value);if(!r.length)return avisa('Escribe primero algún alimento.');rows=r;muestra()};
+$('rows').addEventListener('input',e=>{const{i,k}=e.target.dataset;if(!k)return;const r=rows[i];r[k]=k==='n'?Math.max(1,Math.min(99,Math.round(+e.target.value)||1)):e.target.value;if(k==='fecha')r.est=false;$('r-m-'+i).innerHTML=pie(r);barra();foto()});
+$('rows').addEventListener('click',e=>{const s=e.target.dataset;if(s.x)rows.splice(+s.x,1);else if(s.q){rows[s.r].fecha=mas(+s.q);rows[s.r].est=true}else return;filas();foto()});
+$('save').onclick=async()=>{
+ if(busy)return;if(!db)return avisa('Todavía no hay conexión con tus datos.');
+ busy=true;$('save').disabled=true;$('save').textContent='Guardando…';const inv=[];
+ try{while(rows.length){const r=rows[0],p='comida/'+(r.id||=db.collection('comida').doc().id);await db.doc(p).set({nombre:r.nombre.trim(),n:r.n,fecha:r.fecha,tipo:r.tipo,est:!!r.est,lugar:r.lugar,alta:hoy()});inv.push([p,null]);rows.shift()}
+  $('txt').value='';avisa(inv.length===1?'Alimento guardado':inv.length+' alimentos guardados',inv);ir('hoy')}
+ catch(e){avisa(mensaje(e))}finally{busy=false;filas();foto()}};
+
+// La versión instalable guarda en el teléfono con la misma forma de uso que la base de datos de Claude.
+const LOCAL=!!document.querySelector('meta[name=almacen]');
+function dbLocal(){const K='ceno.datos',oyen=[];
+ const lee=()=>{const t=localStorage.getItem(K);return t?JSON.parse(t):{comida:{},historial:{}}};
+ const foto=c=>({metadata:{fromCache:false},empty:!Object.keys(c).length,docs:Object.entries(c).map(([id,d])=>({id,data:()=>d}))});
+ const emite=()=>{const d=lee();oyen.forEach(([c,f])=>f(foto(d[c]||{})))};
+ const cambia=(ruta,v)=>{const[c,id]=ruta.split('/'),d=lee();d[c]||={};if(v)d[c][id]=v;else delete d[c][id];localStorage.setItem(K,JSON.stringify(d));emite()};
+ addEventListener('storage',e=>{if(e.key===K)emite()});navigator.storage?.persist?.();
+ return{doc:p=>({set:async v=>cambia(p,v),delete:async()=>cambia(p,null)}),
+  collection:c=>({doc:()=>({id:crypto.randomUUID()}),get:async()=>foto(lee()[c]||{}),onSnapshot:f=>{oyen.push([c,f]);f(foto(lee()[c]||{}))}})}}
+
+const FECHA=/^\d{4}-\d\d-\d\d$/;
+async function prepara(){if(!db||!items)return;try{const h=await db.collection('historial').get(),o=l=>Object.fromEntries(l);
+ $('c-out').value=JSON.stringify({app:'que-ceno-primero',v:1,dia:hoy(),comida:o(items.map(x=>[x.id,limpio(x)])),historial:o(h.docs.map(d=>[d.id,d.data()]))})}catch(e){avisa('No he podido preparar la copia. Prueba otra vez.')}}
+$('copia').addEventListener('toggle',()=>{if($('copia').open)prepara()});
+$('c-copiar').onclick=async()=>{const t=$('c-out');if(!t.value)return avisa('Todavía no hay datos que copiar.');try{await navigator.clipboard.writeText(t.value);avisa('Copia lista para pegar')}catch{t.focus();t.select();avisa('Texto seleccionado: mantén pulsado y elige Copiar.')}};
+$('c-bajar').hidden=!LOCAL;
+$('c-bajar').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([$('c-out').value],{type:'application/json'}));a.href=u;a.download='cenas-'+hoy()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+// Solo añade lo que falta: una copia vieja nunca pisa lo que ya hay.
+$('c-meter').onclick=async()=>{if(busy)return;if(!db||!items)return avisa('Todavía no hay conexión con tus datos.');
+ let d;try{d=JSON.parse($('c-in').value.trim());if(d.app!=='que-ceno-primero')throw 0}catch{return avisa('Ese texto no es una copia completa de esta app.')}
+ busy=true;let n=0;try{const ya=new Set(items.map(x=>x.id)),h=new Set((await db.collection('historial').get()).docs.map(x=>x.id));
+  const ok=id=>/^[\w-]{1,80}$/.test(id),txt=v=>String(v??'').slice(0,80);
+  for(const[id,x]of Object.entries(d.comida||{})){if(!ok(id)||ya.has(id)||!x?.nombre||!FECHA.test(x.fecha))continue;
+   await db.doc('comida/'+id).set({nombre:txt(x.nombre),n:Math.max(1,Math.min(99,Math.round(+x.n)||1)),fecha:x.fecha,tipo:x.tipo==='preferente'?'preferente':'caduca',est:!!x.est,lugar:['nevera','congelador','despensa'].includes(x.lugar)?x.lugar:'nevera',alta:FECHA.test(x.alta)?x.alta:hoy(),...(x.desc?{desc:true}:{}),...(FECHA.test(x.abierto)?{abierto:x.abierto}:{})});n++}
+  for(const[id,x]of Object.entries(d.historial||{})){if(!ok(id)||h.has(id)||!x?.nombre)continue;
+   await db.doc('historial/'+id).set({nombre:txt(x.nombre),que:x.que==='tirado'?'tirado':'gastado',n:Math.round(+x.n)||1,dia:txt(x.dia),fecha:txt(x.fecha),tipo:txt(x.tipo),ts:+x.ts||0})}
+  $('c-in').value='';avisa(n?`${n} ${n===1?'alimento recuperado':'alimentos recuperados'}`:'No faltaba ningún alimento de esa copia.')}
+ catch(e){avisa(mensaje(e))}finally{busy=false;prepara()}};
+if(LOCAL){let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('instalar').hidden=false});
+ $('instalar').onclick=()=>{ev?.prompt();$('instalar').hidden=true};
+ navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+
+const estado=()=>({vista:document.body.dataset.view,txt:$('txt').value,rows,ed:editId&&{id:editId,v:Object.fromEntries(CAMPOS.map(k=>[k,$('e-'+k).value]))}});
+let pend=null;
+const hot=window.claude?.hot;
+function foto(){try{localStorage.setItem('ceno.borrador',JSON.stringify({txt:$('txt').value,rows}))}catch{}}
+$('txt').addEventListener('input',foto);
+function arranca(d){
+ if(!d||d.txt===undefined){try{d=JSON.parse(localStorage.getItem('ceno.borrador'))||{}}catch{d={}}}
+ $('txt').value=d.txt||'';rows=Array.isArray(d.rows)?d.rows:[];pend=d.ed||null;filas();ve(VISTAS.includes(d.vista)?d.vista:undefined);if(items&&pend){abre(pend.id,pend.v);pend=null}}
+hot?.snapshot?.(estado);
+hot?.ready?hot.ready(arranca):arranca(hot?.data);
+
+let ultimo=hoy();
+setInterval(()=>{if(hoy()!==ultimo){ultimo=hoy();pinta()}},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){ultimo=hoy();pinta()}});
+
+const sinDatos=t=>{if(!items)$('hoy').innerHTML=$('comida').innerHTML=`<div class="in empty"><p class="big">No veo tus datos</p><p>${t}</p></div>`;else nota(t)};
+const reloj=setTimeout(()=>sinDatos('La conexión tarda más de lo normal. Sigo intentándolo.'),10000);
+(async()=>{
+ db=LOCAL?dbLocal():await window.claude?.use?.('db')??null;
+ if(!db){clearTimeout(reloj);return sinDatos('Abre la app con tu sesión de Claude iniciada y con conexión.')}
+ db.collection('comida').onSnapshot(s=>{
+  if(s.metadata.fromCache&&s.empty)return;
+  if(!s.metadata.fromCache){clearTimeout(reloj);nota('')}
+  items=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.nombre&&/^\d{4}-\d\d-\d\d$/.test(x.fecha));
+  pinta();if(pend){abre(pend.id,pend.v);pend=null}
+ },()=>{clearTimeout(reloj);sinDatos('Se ha perdido la conexión con tus datos. Cierra la app y vuelve a abrirla.')})})();
+}
+</script>
+</body>
+</html>
